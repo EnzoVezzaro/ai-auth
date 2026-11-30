@@ -94,7 +94,9 @@
     "access": "public",
     "tag": "latest"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./packages/p2p/browser.js"
+  ],
   "engines": {
     "node": ">=22"
   },
