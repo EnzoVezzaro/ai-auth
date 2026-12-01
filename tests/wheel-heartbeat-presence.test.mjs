@@ -333,12 +333,14 @@ test("a verified peer heartbeating every 8s stays online in the wheel after 30s"
         .map((node) => node.textContent)
         .join(" | ");
     await wheel.deliver("peer/hello");
+    await settle(peersText, /online \(verified key\)/u);
     assert.match(peersText(), /online \(verified key\)/u);
     for (let index = 0; index < 3; index += 1) {
       await wheel.advance(8_000);
       await wheel.deliver("peer/heartbeat");
     }
     await wheel.advance(6_000); // 30 s after the hello, no other events
+    await settle(peersText, /online \(verified key\)/u);
     assert.match(
       peersText(),
       /online \(verified key\)/u,

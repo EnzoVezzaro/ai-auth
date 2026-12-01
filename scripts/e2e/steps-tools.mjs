@@ -12,7 +12,13 @@ export async function discover(p, host) {
 }
 
 export async function approveNext(host, decision = "approve") {
-  const button = host.page.locator(`#${decision}-action`);
+  // The demo site renders one [data-approval] panel per pending call with
+  // generated button ids (`approval-N-allow` / `approval-N-deny`). Target the
+  // newest panel's button by its stable suffix, not a stale fixed id.
+  const panel = host.page.locator("[data-approval]").last();
+  const button = panel.locator(
+    `button[id$="-${decision === "approve" ? "allow" : "deny"}"]`,
+  );
   await button.waitFor({ state: "visible", timeout: 20_000 });
   await button.click();
 }

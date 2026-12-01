@@ -8,10 +8,6 @@ import {
   sessionEndText,
 } from "./copy.js";
 
-const DEFAULT_SDK_SOURCE = "https://esm.sh/@enzovezzaro/ai-auth-wallet@0.9.1";
-const ROOM_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/u;
-const CAPABILITY_PATTERN = /^[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*$/u;
-
 function exactHttpOrigin(value, message) {
   if (typeof value !== "string") throw new TypeError(message);
   let url;
@@ -78,8 +74,15 @@ export function createAIAuthConnectInstruction({
   capabilities,
   room = "default",
   siteName,
-  sdkSource = DEFAULT_SDK_SOURCE,
+  sdkSource,
 } = {}) {
+  // Keep the constants inside the function: bundlers hoist exported function
+  // declarations out of their lazy module wrapper, so a module-scope regex
+  // would still be undefined when a site calls this on page load.
+  const DEFAULT_SDK_SOURCE = "https://esm.sh/@enzovezzaro/ai-auth-wallet@0.9.1";
+  const ROOM_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,99}$/u;
+  const CAPABILITY_PATTERN = /^[a-z][a-z0-9]*(?:[.:/_-][a-z0-9]+)*$/u;
+  if (sdkSource === undefined) sdkSource = DEFAULT_SDK_SOURCE;
   const origin = exactHttpOrigin(
     siteOrigin,
     "A site origin is required and must be an exact HTTP origin",
@@ -320,17 +323,16 @@ export function createAIAuthConnectController({ connect, instruction } = {}) {
   };
 }
 
-const DISCONNECT_REASON_TEXT = Object.freeze({
-  expired: "Connection expired.",
-  idle: "Disconnected after an idle timeout.",
-  revoked: "Session ended by the wallet.",
-});
-
 /**
  * The one status sentence the connect panel shows, in plain words. `reloaded`
  * is true when this page was reloaded, which ended any earlier connection.
  */
 export function connectPanelStatusText(state, { reloaded = false } = {}) {
+  const DISCONNECT_REASON_TEXT = Object.freeze({
+    expired: "Connection expired.",
+    idle: "Disconnected after an idle timeout.",
+    revoked: "Session ended by the wallet.",
+  });
   if (state.status === "connecting")
     return "Waiting for your approval in the wallet window.";
   if (state.status === "connected") return "Connected.";

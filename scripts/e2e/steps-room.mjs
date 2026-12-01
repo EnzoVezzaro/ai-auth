@@ -8,9 +8,12 @@ import {
   CAPS,
   config,
   cursorsOf,
+  docSize,
   expectEventually,
   hasEvent,
   networkAware,
+  toPixels,
+  toProtocol,
 } from "./world.mjs";
 
 export async function step4(w, evidence) {
@@ -206,9 +209,18 @@ export async function step7(w, evidence) {
   }
   const seen = await cursorsOf(ha);
   const forA1 = seen.find((c) => c.issuer === a1.walletId);
+  // Cursors travel as document fractions, so the pixel rendered in the
+  // viewer's list depends on both pages' document sizes (Human A is on
+  // product.html, Agent 1 on index.html). Reproduce the documented mapping
+  // instead of assuming both pages have identical dimensions.
+  const [published, viewed] = await Promise.all([docSize(a1), docSize(ha)]);
   assert.deepEqual(
     [forA1.x, forA1.y, forA1.page],
-    [330, 430, "/ai-auth/body4ai/index.html"],
+    [
+      toPixels(toProtocol(330, published.w), viewed.w),
+      toPixels(toProtocol(430, published.h), viewed.h),
+      "/ai-auth/body4ai/index.html",
+    ],
   );
   // Same page, same overlay: Agent 1 and Agent 2 browse the catalog page.
   await expectEventually(

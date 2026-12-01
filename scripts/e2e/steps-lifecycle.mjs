@@ -4,8 +4,10 @@ import {
   assert,
   config,
   cursorsOf,
+  docSize,
   expectEventually,
   networkAware,
+  toPixels,
 } from "./world.mjs";
 import { gotText } from "./messages.mjs";
 import { Participant, newContext } from "./participants.mjs";
@@ -414,10 +416,17 @@ export async function step20(w, evidence) {
     seenBy.peers.includes(node),
     `browser peers see the headless agent; hb2 status ${seenBy.status}/${seenBy.directPeerCount} peers ${seenBy.peers.map((x) => x.slice(6, 14))} node ${node.slice(6, 14)} nodeState ${JSON.stringify({ ...state, events: state.events.length, states: state.states.slice(-4) })}`,
   );
+  // The headless agent publishes canonical v1 coordinates, which the site
+  // renders as pixels scaled by the viewer's document size. Expect that
+  // rendered value rather than the raw protocol number.
+  const viewed = await docSize(hb2);
+  const x = toPixels(800, viewed.w);
+  const y = toPixels(300, viewed.h);
   await expectEventually(async () => {
     await w.headless.cmd("send", nodeCursor(800, 300));
     return (await cursorsOf(hb2)).some(
-      (c) => c.issuer === node && c.x === 800 && c.state === "online",
+      (c) =>
+        c.issuer === node && c.x === x && c.y === y && c.state === "online",
     );
   }, "headless agent's v1 cursor in Human B's presence list");
   const text = `from headless ${Date.now()}`;
