@@ -130,10 +130,11 @@ export function askHuman({ target, action, signal, local = false }) {
 export function makeAuthorize({ target, log }) {
   return async (action, input, context) => {
     const requester = context.requester?.id;
-    // Browser-native WebMCP calls carry no remote requester. Treat them as the
-    // local user: read-only tools need no click, side effects ask on this page.
+    // Read-only tools need no click: the SDK's protected gate has already
+    // checked the remote requester's membership scope and execution grant.
+    // Browser-native WebMCP calls carry no requester and are treated as local.
     const local = !requester;
-    if (local && action.readOnly) return true;
+    if (action.readOnly) return true;
     const approved = await askHuman({
       target,
       action,
@@ -141,7 +142,11 @@ export function makeAuthorize({ target, log }) {
       local,
     });
     if (!approved)
-      log("denied", action.name, local ? "local human declined" : "human declined");
+      log(
+        "denied",
+        action.name,
+        local ? "local human declined" : "human declined",
+      );
     return approved;
   };
 }

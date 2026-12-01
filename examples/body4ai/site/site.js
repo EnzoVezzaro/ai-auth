@@ -383,6 +383,7 @@ function recordEvents(room) {
       name: payload.name,
       state: payload.state,
       session: payload.session,
+      text: payload.text,
     });
     if (state.events.length > 600) state.events.shift();
   });

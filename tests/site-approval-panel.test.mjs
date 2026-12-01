@@ -175,6 +175,32 @@ test("CT-12: a local WebMCP call with no requester is not denied", async () => {
   assert.equal(await decision, true);
 });
 
+test("CT-12b: a remote read-only call needs no human panel after the SDK gate", async () => {
+  const { makeAuthorize, created } = await loadSiteTools();
+  const target = {
+    append(node) {
+      this.child = node;
+    },
+  };
+  const authorize = makeAuthorize({ target, log: () => {} });
+  const approved = await authorize(
+    { name: "catalog.search", readOnly: true },
+    {},
+    { signal: new AbortController().signal, requester: { id: "agent:peer" } },
+  );
+  assert.equal(approved, true, "read-only tools run after the membership gate");
+  assert.equal(
+    target.child,
+    undefined,
+    "no approval panel for a read-only call",
+  );
+  assert.equal(
+    created.length,
+    0,
+    "nothing was rendered for the human to approve",
+  );
+});
+
 test("CT-05: a timed-out human gate removes the panel through its signal", async () => {
   const { makeAuthorize } = await loadSiteTools();
   const logs = [];
