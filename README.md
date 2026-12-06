@@ -297,6 +297,12 @@ The browser tests use two isolated wallets and public relay and WebRTC connectiv
 
 If something is broken or unclear, open an issue. For a pull request, keep the change focused and run `npm run test:all`, `npm run build`, and `npm run format:check` first. Tell me what you actually checked. For a security problem, follow [docs/SECURITY.md](docs/SECURITY.md) instead of filing a public issue.
 
+## Sponsor
+
+Sponsoring AI Auth helps test website integrations and maintain the agent identity wallet. You can support the work through [GitHub Sponsors](https://github.com/sponsors/EnzoVezzaro).
+
+**Company sponsorships:** The [monthly README sponsorship tier](https://github.com/sponsors/EnzoVezzaro) includes space for your company’s name or logo here.
+
 ## License
 
 [MIT](LICENSE). The SDK, agent runtime, MCP tools, and landing page are all open source.
