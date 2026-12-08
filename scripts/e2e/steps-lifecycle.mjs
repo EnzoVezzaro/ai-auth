@@ -429,6 +429,25 @@ export async function step20(w, evidence) {
         c.issuer === node && c.x === x && c.y === y && c.state === "online",
     );
   }, "headless agent's v1 cursor in Human B's presence list");
+  // A connected room and Human B's cursor only prove the Node ↔ Human B
+  // route. After step 14 restarts both senders, wait for authenticated
+  // presence from the actual messaging pair's current sessions. In this
+  // restricted room sends go only to authenticated transport peers.
+  await expectEventually(async () => {
+    const agent = await a1.snapshot();
+    const headless = await w.headless.state();
+    return (
+      agent.status === "direct-peer-connected" &&
+      headless.status === "direct-peer-connected" &&
+      Boolean(agent.session && headless.session) &&
+      agent.peerList.some(
+        (p) => p.id === node && p.session === headless.session,
+      ) &&
+      headless.peerList.some(
+        (p) => p.id === a1.walletId && p.session === agent.session,
+      )
+    );
+  }, "Agent 1 and the headless agent to see each other's current authenticated session");
   const text = `from headless ${Date.now()}`;
   await w.headless.cmd("send", { type: "message/text", payload: { text } });
   await expectEventually(
@@ -436,7 +455,8 @@ export async function step20(w, evidence) {
     "Agent 1 receives the headless agent's signed event",
   );
   const toNode = `to headless ${Date.now()}`;
-  await a1.call("sendSigned", "message/text", { text: toNode });
+  const sent = await a1.call("sendSigned", "message/text", { text: toNode });
+  assert.equal(sent.ok, true, sent.error);
   await expectEventually(
     async () =>
       (await w.headless.state()).events.some(

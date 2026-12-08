@@ -60,7 +60,13 @@ const handlers = {
   state: () => ({
     status: runtime?.connectionState.status ?? "idle",
     directPeerCount: runtime?.connectionState.directPeerCount ?? 0,
+    session: runtime?.agentRoom.session ?? null,
     peers: runtime?.peers().map((p) => p.id) ?? [],
+    peerList:
+      runtime
+        ?.peers()
+        .filter((p) => !p.stale)
+        .map(({ id, session }) => ({ id, session })) ?? [],
     events: log.events,
     states: log.states,
   }),
